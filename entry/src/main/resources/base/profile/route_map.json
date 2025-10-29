@@ -1,0 +1,77 @@
+{
+  "routerMap": [
+    {
+      "name": "StartPage",
+      "pageSourceFile": "src/main/ets/pages/Start.ets",
+      "buildFunction": "StartPageBuilder",
+      "data": {
+        "description" : "this is StartPage"
+      }
+    },
+
+    {
+      "name": "LayoutPage",
+      "pageSourceFile": "src/main/ets/pages/Layout.ets",
+      "buildFunction": "LayoutPageBuilder",
+      "data": {
+        "description" : "this is LayoutPage"
+      }
+    },
+    {
+      "name": "LoginPage",
+      "pageSourceFile": "src/main/ets/pages/Login.ets",
+      "buildFunction": "LoginPageBuilder",
+      "data": {
+        "description" : "this is LoginPage"
+      }
+    },
+    {
+      "name": "RegisterPage",
+      "pageSourceFile": "src/main/ets/pages/Register.ets",
+      "buildFunction": "RegisterPageBuilder",
+      "data": {
+        "description" : "this is RegisterPage"
+      }
+    },
+    {
+      "name": "BedroomPage",
+      "pageSourceFile": "src/main/ets/pages/homeGrid/Bedroom.ets",
+      "buildFunction": "BedroomBuilder",
+      "data": {
+        "description" : "this is BedroomPage"
+      }
+    },
+    {
+      "name": "KitchenPage",
+      "pageSourceFile": "src/main/ets/pages/homeGrid/Kitchen.ets",
+      "buildFunction": "KitchenBuilder",
+      "data": {
+        "description" : "this is KitchenPage"
+      }
+    },
+    {
+      "name": "BalconyPage",
+      "pageSourceFile": "src/main/ets/pages/homeGrid/Balcony.ets",
+      "buildFunction": "BalconyBuilder",
+      "data": {
+        "description" : "this is BalconyPage"
+      }
+    },
+    {
+      "name": "ToiletPage",
+      "pageSourceFile": "src/main/ets/pages/homeGrid/Toilet.ets",
+      "buildFunction": "ToiletBuilder",
+      "data": {
+        "description" : "this is ToiletPage"
+      }
+    },
+    {
+      "name": "AiPage",
+      "pageSourceFile": "src/main/ets/pages/tabBar/AI.ets",
+      "buildFunction": "AiBuilder",
+      "data": {
+        "description" : "this is AiPage"
+      }
+    }
+  ]
+}

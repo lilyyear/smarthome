@@ -1,0 +1,470 @@
+import { prompt } from "@kit.ArkUI";
+import {http} from '@kit.NetworkKit'
+import { DeviceType } from "../../modules/UserInfo";
+
+@Builder
+export function BedroomBuilder(){
+  Bedroom();
+}
+
+interface deviceType {
+  deviceId: number;
+  deviceName: string;
+  deviceStatus: boolean;
+  deviceIcon:string;
+  deviceType:number
+}
+
+@Component
+struct Bedroom {
+  pathStack: NavPathStack = new NavPathStack();
+  @State devices: deviceType[] = []
+
+  @State newDeviceName: string = ''
+  @State ImageIcon:string = ''
+
+  async addDevice() {
+    if (this.newDeviceName.trim() === '') {
+          prompt.showToast({ message: '设备名称不能为空', duration: 2000 })
+          return
+        }
+    //下拉框判断
+    if(this.newDeviceName==="灯"){
+      this.ImageIcon='https://pic.90sheji.com/design/03/55/43/29/5d2c4218a05b3.png'
+    }
+    if(this.newDeviceName==="空调"){
+      this.ImageIcon='https://t8.baidu.com/it/u=3286470310,304814872&fm=193'
+    }
+    if(this.newDeviceName==="加湿器"){
+      this.ImageIcon='https://d00.paixin.com/thumbs/1620766/13446298/staff_1024.jpg'
+    }
+    //先进行汉字的编码
+    let encodedName = encodeURIComponent(this.newDeviceName);
+    // http 请求的对象  请求外部路由的
+    let httpRequest = http.createHttp()
+    // 发送请求
+    const responseData = await httpRequest.request(
+      // 填写HTTP请求的URL地址，可以带参数或不带参数。URL地址由开发者自定义。请求的参数可以在extraData中指定。
+      "http://192.168.24.131:8000/api/AddBedroom?deviceType=1&newDeviceName="+encodedName+"&iconImage"+this.ImageIcon ,
+      {
+        method: http.RequestMethod.GET, // 可选，默认为http.RequestMethod.GET，用于从服务器获取数据，而POST方法用于向服务器上传数据。
+        // 开发者根据自身业务需要添加header字段。
+        header: {
+          'Content-Type': 'application/json'
+        },
+        expectDataType: http.HttpDataType.STRING, // 可选，指定返回数据的类型。
+      }
+    )
+
+    console.log(responseData.result.toString())
+
+    if(responseData.result.toString()==='True'){
+      prompt.showToast({ message: '设备添加成功', duration: 2000 })
+      this.getBedroom();
+    }else{
+      prompt.showToast({ message: '设备添加失败', duration: 2000 })
+    }
+
+  }
+
+  async deleteDevice(id: number) {
+    console.log("删除的Id是："+id)
+
+    // http 请求的对象  请求外部路由的
+    let httpRequest = http.createHttp()
+    // 发送请求
+    const responseData = await httpRequest.request(
+      // 填写HTTP请求的URL地址，可以带参数或不带参数。URL地址由开发者自定义。请求的参数可以在extraData中指定。
+      "http://192.168.24.131:8000/api/DeleteBedroom?deviceId="+id,
+      {
+        method: http.RequestMethod.GET, // 可选，默认为http.RequestMethod.GET，用于从服务器获取数据，而POST方法用于向服务器上传数据。
+        // 开发者根据自身业务需要添加header字段。
+        header: {
+          'Content-Type': 'application/json'
+        },
+        expectDataType: http.HttpDataType.STRING, // 可选，指定返回数据的类型。
+      }
+    )
+
+    console.log(responseData.result.toString())
+
+    if(responseData.result.toString()==='True'){
+      prompt.showToast({ message: '设备删除成功', duration: 2000 })
+      this.getBedroom();
+    }else{
+      prompt.showToast({ message: '设备删除失败', duration: 2000 })
+    }
+  }
+  //控制设备：开与关
+  toggleDevice(id: number) {
+    this.devices = this.devices.map(d => {
+      if (d.deviceId === id) {
+        d.deviceStatus = !d.deviceStatus
+      }
+      return d
+    })
+  }
+
+  //
+  async getBedroom(){
+    // http 请求的对象  请求外部路由的
+    let httpRequest = http.createHttp()
+    // 发送请求
+    const responseData = await httpRequest.request(
+      // 填写HTTP请求的URL地址，可以带参数或不带参数。URL地址由开发者自定义。请求的参数可以在extraData中指定。
+      "http://192.168.24.131:8000/api/DeviceBedroom?deviceType=1" ,
+      {
+        method: http.RequestMethod.GET, // 可选，默认为http.RequestMethod.GET，用于从服务器获取数据，而POST方法用于向服务器上传数据。
+        // 开发者根据自身业务需要添加header字段。
+        header: {
+          'Content-Type': 'application/json'
+        },
+        expectDataType: http.HttpDataType.STRING, // 可选，指定返回数据的类型。
+      }
+    )
+
+    console.log(responseData.result.toString())
+    const jsonData:DeviceType = JSON.parse(responseData.result.toString())
+      //赋值
+    this.devices=jsonData.data
+  }
+
+  aboutToAppear(): void {
+    this.getBedroom()
+  }
+  build() {
+    NavDestination() {
+      Column({ space: 16 }) {
+        // 顶部标题
+        Text('卧室设备控制')
+          .fontSize(26)
+          .fontWeight(FontWeight.Bold)
+          .margin({ top: 20 })
+
+        // 输入添加区域
+        Row({ space: 10 }) {
+          TextInput({ placeholder: '请输入设备名称', text: this.newDeviceName })
+            .width('70%')
+            .onChange(v => this.newDeviceName = v)
+            .backgroundColor('#ffffff')
+            .borderRadius(8)
+            .padding(8)
+          Button('添加')
+            .backgroundColor('#007DFF')
+            .fontColor('#ffffff')
+            .borderRadius(8)
+            .onClick(() => this.addDevice())
+        }
+        .padding({ left: 16, right: 16 })
+
+        // 设备列表
+        List() {
+          ForEach(this.devices, (device:deviceType) => {
+            ListItem() {
+              Row({ space:10 }) {
+                //图片
+                Image(device.deviceIcon)
+                  .width(40)
+                  .height(40)
+                Text(device.deviceName)
+                  .fontSize(20)
+                  .width('40%')
+                //滑块  开关
+                Toggle({ type: ToggleType.Switch, isOn: device.deviceStatus })
+                  .onChange(() => this.toggleDevice(device.deviceId))
+                  .width(60)
+                  .height(30)
+                Button('删除')
+                  .backgroundColor('#FF4D4F')
+                  .fontColor('#fff')
+                  .borderRadius(8)
+                  .onClick(() => this.deleteDevice(device.deviceId))
+              }
+              .padding(10)
+              .borderRadius(12)
+            }
+            .height(80)
+          }, (device:deviceType) => device.deviceId.toString())
+        }
+        .height('65%')
+        .margin({ top: 10 })
+
+        // 底部提示
+        Text('长按删除或可随时添加新设备')
+          .fontSize(14)
+          .fontColor('#999999')
+          .margin({ bottom: 20 })
+      }
+      .width('100%')
+      .height('100%')
+      .backgroundColor('#F0F2F5')
+      .padding(16)
+    }
+    .onReady((context: NavDestinationContext) => {
+      this.pathStack = context.pathStack;
+    })
+  }
+}
+
+
+//Login
+
+
+// import { AppStorageV2 } from '@kit.ArkUI';
+// //登入界面
+// @Builder
+// export function LoginPageBuilder(){
+//   LoginPage()
+// }
+//
+// @Component
+// struct LoginPage {
+//   pathStack: NavPathStack = new NavPathStack();
+//
+//
+//   build() {
+//     NavDestination(){
+//       Column() {
+//         Image($r('app.media.logo1'))
+//           .width(100)
+//           .margin({bottom:10,top:60})
+//         Text('登录界面')
+//           .fontSize(20)
+//           .margin({bottom:5})
+//         Text('登录账号以使用更多服务')
+//           .fontSize(15)
+//           .margin({bottom: 50})
+//
+//         TextInput({placeholder: '请输入用户名'})
+//           .height(40)
+//           .margin(10)
+//         TextInput({placeholder: '请输入密码'})
+//           .type(InputType.Password)
+//           .height(40)
+//           .margin({ top:10,left:10 ,bottom:10,right:10})
+//         Row(){
+//           Text('短信验证码登录')
+//             .fontSize(12)
+//             .fontColor('#2E86C1')
+//             .margin({right:100})
+//           Text('忘记密码')
+//             .margin({left: 60})
+//             .fontSize(12)
+//             .fontColor('#2E86C1')
+//         }.margin({bottom:40})
+//         // Toggle({type:ToggleType.Button,isOn:true}) {
+//         //   Text('登入')
+//         //     .fontColor('#182431')
+//         //     .fontSize(20)
+//         // }.width(300).height(40).margin({bottom:10})
+//         // Toggle({type:ToggleType.Button,isOn:false}) {
+//         //   Text('注册账号')
+//         //     .fontSize(20)
+//         //     .fontColor('#182431')
+//         // }.width(300).height(40).margin({bottom:130})
+//         Button() {
+//           Text('登录')
+//             .fontColor(Color.White)
+//             .fontWeight(FontWeight.Bold)
+//             .fontSize(30)
+//
+//         }
+//         .type(ButtonType.Capsule)
+//         .margin({bottom:10})
+//         .backgroundColor('#2E86C1')
+//         .width(260)
+//         .height(40)
+//         .onClick(() => {
+//           this.pathStack.replacePathByName('RegisterPage',null,false)
+//         })
+//
+//         Button() {
+//           Text('注册账号')
+//             .fontColor(Color.White)
+//             .fontWeight(FontWeight.Bold)
+//             .fontSize(30)
+//
+//         }
+//         .type(ButtonType.Capsule)
+//         .margin({bottom:50})
+//         .backgroundColor('#7FBADF')
+//         .width(260)
+//         .height(40)
+//         .onClick(() => {
+//           this.pathStack.replacePathByName('LoginPage',null,false)
+//         })
+//
+//
+//
+//
+//         Text('其他登录方式')
+//           .fontSize(10)
+//           .margin({bottom:12})
+//         Divider().strokeWidth(1).color(Color.Grey).margin({bottom:10})
+//         Row() {
+//           Image($r('app.media.weixin1'))
+//             .width(40)
+//             .margin({right:25})
+//           Image($r('app.media.weibo'))
+//             .width(30)
+//           Image($r('app.media.QQ'))
+//             .width(36)
+//             .margin({left:25})
+//         }
+//         Row(){
+//           Text('微信登录')
+//             .fontSize(10)
+//             .margin({right:25})
+//           Text('微博登录')
+//             .fontSize(10)
+//           Text('QQ登录')
+//             .fontSize(10)
+//             .margin({left:25})
+//         }
+//
+//
+//
+//
+//
+//       }
+//       .backgroundImage($r('app.media.2'))
+//       .backgroundImageSize(ImageSize.Cover)
+//       .height('100%')
+//       .width('100%')
+//       .padding(16)
+//       .alignItems(HorizontalAlign.Center)
+//     }
+//     .onReady((context: NavDestinationContext) => {
+//       this.pathStack = context.pathStack;
+//     })
+//
+//
+//
+//   }
+// }
+
+
+register
+
+// import { AppStorageV2 } from '@kit.ArkUI';
+// //注册页
+// @Builder
+// export function RegisterPageBuilder(){
+//   RegisterPage()
+// }
+//
+// @Component
+// struct RegisterPage {
+//   pathStack: NavPathStack = new NavPathStack();
+//   @State code:string = ''
+//
+//   build() {
+//     NavDestination(){
+//       Column() {
+//         Text("Hello~")
+//           .fontSize(30)
+//           .margin({ bottom:10,top:80})
+//         Text('欢迎您使用')
+//           .fontSize(30)
+//           .margin({bottom:60})
+//         Text('登录/注册')
+//           .fontSize(15)
+//           .margin({right:250,bottom:10})
+//         TextInput({placeholder:('+86 | 请输入电话号码')})
+//           .margin({ bottom:15 })
+//           .height(40)
+//           .width(300)
+//
+//         Toggle({type:ToggleType.Button,isOn:true}) {
+//           Text('获取验证码')
+//             .fontSize(20)
+//             .fontColor('#182431')
+//         }.width(300).height(40).margin({bottom:30})
+//
+//         Row() {
+//           Radio({value:'agree',group:'agreement'})
+//           Text('已阅读并同意')
+//           Text('用户协议')
+//             .fontColor('#007DFF')
+//             .onClick(() => {
+//               console.info('打开用户协议')
+//             })
+//           Text('和')
+//           Text('隐私声明')
+//             .fontColor('#007DFF')
+//             .onClick(() => {
+//               console.info('打开隐私声明')
+//             })
+//         }.margin({bottom:50})
+//
+//
+//         Button() {
+//           Text('登录')
+//             .fontColor(Color.White)
+//             .fontWeight(FontWeight.Bolder)
+//             .fontSize(30)
+//
+//         }
+//         .type(ButtonType.Capsule)
+//         .margin({bottom:10})
+//         .backgroundColor('#99D6FF')
+//         .width("35%")
+//         .height('6%')
+//         .onClick(() => {
+//           this.pathStack.replacePathByName('LayoutPage',null,false)
+//         })
+//
+//
+//         Text(){
+//           Span('已有账号?')
+//           Span('立即登录')
+//             .decoration({ type: TextDecorationType.Underline })
+//             .fontColor(Color.Blue)
+//
+//         }.margin({bottom:50})
+//
+//
+//
+//         Text('其他登录方式')
+//           .fontSize(10)
+//           .margin({bottom:30})
+//         Divider().strokeWidth(1).color(Color.Grey).margin({bottom:10})
+//         Row() {
+//           Image($r('app.media.weixin1'))
+//             .width(40)
+//             .margin({right:25})
+//           Image($r('app.media.weibo'))
+//             .width(30)
+//           Image($r('app.media.QQ'))
+//             .width(36)
+//             .margin({left:25})
+//         }
+//         Row(){
+//           Text('微信登录')
+//             .fontSize(10)
+//             .margin({right:25})
+//           Text('微博登录')
+//             .fontSize(10)
+//           Text('QQ登录')
+//             .fontSize(10)
+//             .margin({left:25})
+//         }
+//
+//
+//
+//
+//       }
+//       .backgroundImage($r('app.media.2'))
+//       .backgroundImageSize(ImageSize.Cover)
+//       .height('100%')
+//       .width('100%')
+//       .alignItems(HorizontalAlign.Center)
+//     }
+//     .onReady((context: NavDestinationContext) => {
+//       this.pathStack = context.pathStack;
+//     })
+//
+//
+//   }
+//
+// }
