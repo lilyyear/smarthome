@@ -168,7 +168,7 @@ interface SceneInfo {
 @Entry
 @Component
 
-struct mine {
+export struct mine {
   @State private totalDevices: number = 4
   @State private totalRooms: number = 3
   @State private hasUnreadMsg: boolean = true
@@ -203,7 +203,6 @@ struct mine {
         this.buildSettingsSection()
 
       }
-      .backgroundColor("#F5F5F7")
       .width('100%')
       .height('100%')
     }
@@ -218,11 +217,8 @@ struct mine {
   }
   @Builder
   buildHeaderSection() {
-    Column()
-      .width('100%')
-      .backgroundColor('#007AFF')
-      .padding({ top: 30, bottom: 20, left: 20, right: 20 })
-    // 用户信息行
+    Column(){
+      // 用户信息行
       this.buildUserInfoRow()
 
       // 家庭管理
@@ -234,8 +230,11 @@ struct mine {
         .fontColor('#E0E0E0')
         .margin({ top: 5 })
 
-      // 智能场景快捷入口
-      this.buildQuickSceneCard()
+    }
+    .width("100%")
+    .backgroundImage($r("app.media.background1"))
+    .padding({ top: 30, bottom: 20, left: 20, right: 20 })
+
 
   }
 
@@ -284,7 +283,135 @@ struct mine {
           })
       }
       .margin({ left: 'auto' })
+    }
+  }
+  // 构建家庭管理行
+  @Builder
+  buildHomeManagementRow() {
+    Row() {
+      Column() {
+        Text(this.currentHomeName)
+          .fontSize(16)
+          .fontColor('#FFFFFF')
+          .fontWeight(FontWeight.Medium)
 
+        Text('点击查看家庭详情')
+          .fontSize(12)
+          .fontColor('#E0E0E0')
+          .margin({ top: 2 })
+      }
+      .width('auto')  // 使用 width('auto') 代替 mainAxisSize
+
+      Button('管理')
+        .fontSize(14)
+        .fontColor('#007AFF')
+        .backgroundColor('#FFFFFF')
+        .borderRadius(15)
+        .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+        .margin({ left: 'auto' })
+        .onClick(() => {
+          router.pushUrl({ url: 'pages/HomeManagementPage' })
+        })
+    }
+    .width('100%')
+    .margin({ top: 15 })
   }
 
+
+
+  // 构建通用列表项
+  @Builder
+  buildListItem(icon: Resource, title: string, subtitle: string, targetPage: string) {
+    ListItem() {
+      Row() {
+        Image(icon)
+          .width(24)
+          .height(24)
+          .fillColor('#007AFF')
+
+        Column() {
+          Text(title)
+            .fontSize(16)
+            .fontColor('#1D1D1F')
+
+          if (subtitle) {
+            Text(subtitle)
+              .fontSize(12)
+              .fontColor('#999999')
+              .margin({ top: 2 })
+          }
+        }
+        .margin({ left: 15 })
+        .width('auto')  // 使用 width('auto') 代替 mainAxisSize
+
+        Image($r('app.media.ic_arrow_right'))
+          .width(20)
+          .height(20)
+          .fillColor('#CCCCCC')
+          .margin({ left: 'auto' })
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+    }
+    .padding({ left: 20, right: 20, top: 16, bottom: 16 })
+    .onClick(() => {
+      router.pushUrl({ url: targetPage })
+    })
+  }
+
+  // 构建功能管理列表
+  @Builder
+  buildFunctionList() {
+    List() {
+      this.buildListItem(
+        $r('app.media.ic_find'),
+        '我的设备',
+        `${this.totalDevices}台`,
+        'pages/MyDevicesPage'
+      )
+
+      this.buildListItem(
+        $r('app.media.ic_room'),
+        '房间管理',
+        `${this.totalRooms}个`,
+        'pages/RoomManagementPage'
+      )
+
+      this.buildListItem(
+        $r('app.media.ic_scene'),
+        '智能场景/自动化',
+        '',
+        'pages/ScenesPage'
+      )
+    }
+    .margin({ top: 10 })
+    .divider({ strokeWidth: 1, color: '#F5F5F5' })
+  }
+
+  // 构建设置与支持区
+  @Builder
+  buildSettingsSection() {
+    List() {
+      this.buildListItem(
+        $r('app.media.ic_message'),
+        '消息中心',
+        this.hasUnreadMsg ? '1条未读' : '',
+        'pages/MessageCenterPage'
+      )
+
+      this.buildListItem(
+        $r('app.media.ic_settings'),
+        '设置',
+        '',
+        'pages/SettingsPage'
+      )
+    }
+    .margin({ top: 10 })
+    .divider({ strokeWidth: 1, color: '#F5F5F5' })
+  }
+
+  // 执行场景方法
+  private executeScene(sceneType: string) {
+    console.log(`执行${sceneType}场景`)
+  }
 }
